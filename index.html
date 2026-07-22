@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kod Kır</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0B1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kod Kır">
+<style>
+  :root{
+    --bg: #0B1220;
+    --panel: #131B2E;
+    --panel-alt: #1B2740;
+    --gold: #C9A227;
+    --gold-dim: rgba(201,162,39,0.25);
+    --teal: #2FA88F;
+    --copper: #B5533C;
+    --text: #E8E6DE;
+    --muted: #8892A6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% -10%, rgba(201,162,39,0.08), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+    display:flex;
+    justify-content:center;
+    padding:calc(32px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .wrap{width:100%;max-width:620px;}
+
+  /* --- signature: combination-lock dial header --- */
+  .dial-header{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    margin-bottom:26px;
+  }
+  .dial{
+    width:64px;height:64px;flex:none;border-radius:50%;
+    border:2px solid var(--gold);
+    position:relative;
+    background: conic-gradient(from 0deg, var(--panel-alt) 0 10%, var(--panel) 10% 20%,
+      var(--panel-alt) 20% 30%, var(--panel) 30% 40%, var(--panel-alt) 40% 50%,
+      var(--panel) 50% 60%, var(--panel-alt) 60% 70%, var(--panel) 70% 80%,
+      var(--panel-alt) 80% 90%, var(--panel) 90% 100%);
+    animation: spin 14s linear infinite;
+  }
+  .dial::after{
+    content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;
+    background:var(--gold);border-radius:50%;transform:translate(-50%,-50%);
+    box-shadow:0 0 8px var(--gold);
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .dial{animation:none;} }
+
+  h1{
+    font-size:28px;letter-spacing:6px;margin:0;color:var(--gold);
+    text-shadow:0 0 18px var(--gold-dim);
+  }
+  .subtitle{color:var(--muted);font-size:13px;letter-spacing:1px;margin-top:4px;}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--gold-dim);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:18px;
+  }
+  .panel h2{
+    font-size:12px;letter-spacing:3px;color:var(--gold);margin:0 0 10px;
+    text-transform:uppercase;
+  }
+  .rules{font-size:13px;color:var(--muted);line-height:1.7;margin:0;padding-left:0;list-style:none;}
+  .rules li{display:flex;align-items:center;gap:10px;}
+  .legend-dot{width:11px;height:11px;border-radius:50%;flex:none;}
+  .legend-dot.teal{background:var(--teal);box-shadow:0 0 6px var(--teal);}
+  .legend-dot.copper{background:var(--copper);box-shadow:0 0 6px var(--copper);}
+
+  .status-row{display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:10px;}
+  .status-row span.hi{color:var(--gold);}
+
+  .history{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;min-height:20px;}
+  .row{
+    display:flex;align-items:center;gap:14px;
+    background:var(--panel-alt);
+    border:1px solid var(--gold-dim);
+    border-radius:8px;
+    padding:10px 14px;
+    animation: rowIn .35s ease;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  .row .idx{color:var(--muted);font-size:11px;width:18px;}
+  .chips{display:flex;gap:6px;}
+  .chip{
+    width:28px;height:28px;border-radius:6px;
+    background:var(--bg);border:1px solid var(--gold-dim);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:var(--text);
+  }
+  .pegs{display:flex;gap:6px;margin-left:auto;}
+  .peg{
+    width:12px;height:12px;border-radius:50%;
+    animation: flip .4s ease;
+  }
+  .peg.teal{background:var(--teal);box-shadow:0 0 6px var(--teal);}
+  .peg.copper{background:var(--copper);box-shadow:0 0 6px var(--copper);}
+  .peg.empty{background:transparent;border:1px solid var(--muted);opacity:.4;}
+  @keyframes flip{from{transform:rotateY(90deg);opacity:0;}to{transform:rotateY(0);opacity:1;}}
+
+  .input-panel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .digit-box{
+    width:46px;height:52px;
+    background:var(--bg);
+    border:1px solid var(--gold-dim);
+    border-radius:8px;
+    color:var(--gold);
+    font-size:22px;
+    text-align:center;
+    font-family:inherit;
+    outline:none;
+  }
+  .digit-box:focus{border-color:var(--gold);box-shadow:0 0 8px var(--gold-dim);}
+  .digit-box.hint-filled{
+    border-color:var(--teal);
+    color:var(--teal);
+    box-shadow:0 0 8px rgba(47,168,143,0.35);
+  }
+  button.joker-btn{border-color:var(--teal);color:var(--teal);}
+  button.joker-btn:hover:not(:disabled){background:var(--teal);color:var(--bg);}
+  button{
+    font-family:inherit;
+    letter-spacing:2px;
+    font-size:13px;
+    border-radius:8px;
+    border:1px solid var(--gold);
+    background:transparent;
+    color:var(--gold);
+    padding:14px 18px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  button:hover:not(:disabled){background:var(--gold);color:var(--bg);}
+  button:disabled{opacity:.35;cursor:not-allowed;}
+  .msg{font-size:12px;color:var(--copper);min-height:16px;margin-top:8px;letter-spacing:.5px;}
+
+  .end-banner{
+    text-align:center;padding:16px;border-radius:8px;margin-bottom:16px;
+    border:1px solid var(--gold-dim);background:var(--panel-alt);
+    font-size:14px;line-height:1.7;
+  }
+  .end-banner .code{color:var(--gold);letter-spacing:4px;font-size:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="dial-header">
+    <div class="dial"></div>
+    <div>
+      <h1>KOD KIR</h1>
+      <div class="subtitle">4 haneli gizli şifreyi mantıkla çöz</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Kurallar</h2>
+    <ul class="rules">
+      <li>Gizli şifre, <b style="color:var(--text)">0–9 arasında birbirinden farklı 4 rakamdan</b> oluşur.</li>
+      <li>Toplam <b style="color:var(--text)">8 hakkın</b> var.</li>
+      <li><span class="legend-dot teal"></span> Tam isabet — doğru rakam, doğru sırada.</li>
+      <li><span class="legend-dot copper"></span> Yarı isabet — doğru rakam, yanlış sırada.</li>
+      <li>2 <b style="color:var(--teal)">joker hakkın</b> var — rastgele bir hanedeki doğru rakamı ücretsiz gösterir, hak harcamaz.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="status-row">
+      <span>KALAN HAK: <span class="hi" id="attemptsLeft">8/8</span></span>
+      <span>JOKER: <span class="hi" id="jokersLeft">2/2</span></span>
+      <span id="gameStateLabel">DEVAM EDİYOR</span>
+    </div>
+
+    <div class="history" id="history"></div>
+
+    <div id="endBanner"></div>
+
+    <div class="input-panel" id="inputPanel">
+      <input class="digit-box" maxlength="1" inputmode="numeric" data-idx="0">
+      <input class="digit-box" maxlength="1" inputmode="numeric" data-idx="1">
+      <input class="digit-box" maxlength="1" inputmode="numeric" data-idx="2">
+      <input class="digit-box" maxlength="1" inputmode="numeric" data-idx="3">
+      <button id="submitBtn">TAHMİN ET</button>
+      <button id="jokerBtn" class="joker-btn">JOKER KULLAN</button>
+      <button id="newGameBtn" style="display:none;">YENİ OYUN</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const CODE_LENGTH = 4;
+  const MAX_ATTEMPTS = 8;
+
+  const MAX_JOKERS = 2;
+
+  let secret = [];
+  let attempts = 0;
+  let gameOver = false;
+  let jokersLeft = MAX_JOKERS;
+  let revealedPositions = new Set();
+
+  const historyEl = document.getElementById('history');
+  const attemptsLeftEl = document.getElementById('attemptsLeft');
+  const jokersLeftEl = document.getElementById('jokersLeft');
+  const stateLabelEl = document.getElementById('gameStateLabel');
+  const msgEl = document.getElementById('msg');
+  const endBannerEl = document.getElementById('endBanner');
+  const submitBtn = document.getElementById('submitBtn');
+  const jokerBtn = document.getElementById('jokerBtn');
+  const newGameBtn = document.getElementById('newGameBtn');
+  const boxes = Array.from(document.querySelectorAll('.digit-box'));
+
+  function generateSecret(){
+    const digits = [0,1,2,3,4,5,6,7,8,9];
+    for(let i = digits.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [digits[i], digits[j]] = [digits[j], digits[i]];
+    }
+    return digits.slice(0, CODE_LENGTH);
+  }
+
+  function evaluate(guess){
+    let exact = 0, partial = 0;
+    const secretRemaining = [];
+    const guessRemaining = [];
+    for(let i=0;i<CODE_LENGTH;i++){
+      if(guess[i] === secret[i]) exact++;
+      else { secretRemaining.push(secret[i]); guessRemaining.push(guess[i]); }
+    }
+    guessRemaining.forEach(d => {
+      const idx = secretRemaining.indexOf(d);
+      if(idx !== -1){ partial++; secretRemaining.splice(idx,1); }
+    });
+    return {exact, partial};
+  }
+
+  function renderRow(guess, result, idx){
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const idxEl = document.createElement('div');
+    idxEl.className = 'idx';
+    idxEl.textContent = '#' + idx;
+    row.appendChild(idxEl);
+
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    guess.forEach(d => {
+      const c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = d;
+      chips.appendChild(c);
+    });
+    row.appendChild(chips);
+
+    const pegs = document.createElement('div');
+    pegs.className = 'pegs';
+    const dots = [
+      ...Array(result.exact).fill('teal'),
+      ...Array(result.partial).fill('copper'),
+      ...Array(CODE_LENGTH - result.exact - result.partial).fill('empty')
+    ];
+    dots.forEach(kind => {
+      const p = document.createElement('div');
+      p.className = 'peg ' + kind;
+      pegs.appendChild(p);
+    });
+    row.appendChild(pegs);
+
+    historyEl.prepend(row);
+  }
+
+  function setMsg(text){ msgEl.textContent = text || ''; }
+
+  function readGuess(){
+    return boxes.map(b => b.value.trim());
+  }
+
+  function validate(values){
+    if(values.some(v => v === '')) return 'Lütfen 4 hanenin tamamını doldur.';
+    if(values.some(v => !/^[0-9]$/.test(v))) return 'Sadece 0–9 arası rakam kullanabilirsin.';
+    const asNums = values.map(Number);
+    if(new Set(asNums).size !== CODE_LENGTH) return 'Rakamlar birbirinden farklı olmalı.';
+    return null;
+  }
+
+  function endGame(won){
+    gameOver = true;
+    submitBtn.disabled = true;
+    jokerBtn.disabled = true;
+    newGameBtn.style.display = 'inline-block';
+    stateLabelEl.textContent = won ? 'ŞİFRE ÇÖZÜLDÜ' : 'HAK BİTTİ';
+    endBannerEl.innerHTML = `<div class="end-banner">
+      ${won ? '🔓 Şifreyi kırdın! ' + attempts + ' tahminde çözdün.' : '⛔ Hakların bitti.'}<br>
+      Gizli kod: <span class="code">${secret.join(' - ')}</span>
+    </div>`;
+  }
+
+  function updateJokerLabel(){
+    jokersLeftEl.textContent = jokersLeft + '/' + MAX_JOKERS;
+    jokerBtn.disabled = jokersLeft <= 0 || revealedPositions.size >= CODE_LENGTH || gameOver;
+  }
+
+  function useJoker(){
+    if(gameOver || jokersLeft <= 0) return;
+    const available = [0,1,2,3].filter(i => !revealedPositions.has(i));
+    if(available.length === 0){ setMsg('Tüm haneler zaten açıklandı.'); return; }
+    const pos = available[Math.floor(Math.random() * available.length)];
+    revealedPositions.add(pos);
+    boxes[pos].value = secret[pos];
+    boxes[pos].classList.add('hint-filled');
+    boxes[pos].readOnly = true;
+    jokersLeft--;
+    updateJokerLabel();
+    setMsg('İpucu: ' + (pos + 1) + '. hanede ' + secret[pos] + ' var.');
+    const next = boxes.find(b => !b.value);
+    if(next) next.focus();
+  }
+
+  function submitGuess(){
+    if(gameOver) return;
+    const values = readGuess();
+    const err = validate(values);
+    if(err){ setMsg(err); return; }
+    setMsg('');
+
+    const guess = values.map(Number);
+    attempts++;
+    const result = evaluate(guess);
+    renderRow(guess, result, attempts);
+    attemptsLeftEl.textContent = (MAX_ATTEMPTS - attempts) + '/' + MAX_ATTEMPTS;
+
+    boxes.forEach((b, i) => {
+      if(revealedPositions.has(i)){ b.value = secret[i]; }
+      else { b.value = ''; }
+    });
+    const firstEmpty = boxes.find(b => !b.value);
+    (firstEmpty || boxes[0]).focus();
+
+    if(result.exact === CODE_LENGTH){ endGame(true); return; }
+    if(attempts >= MAX_ATTEMPTS){ endGame(false); return; }
+  }
+
+  function newGame(){
+    secret = generateSecret();
+    attempts = 0;
+    gameOver = false;
+    jokersLeft = MAX_JOKERS;
+    revealedPositions = new Set();
+    historyEl.innerHTML = '';
+    endBannerEl.innerHTML = '';
+    attemptsLeftEl.textContent = MAX_ATTEMPTS + '/' + MAX_ATTEMPTS;
+    stateLabelEl.textContent = 'DEVAM EDİYOR';
+    submitBtn.disabled = false;
+    newGameBtn.style.display = 'none';
+    boxes.forEach(b => {
+      b.value = '';
+      b.readOnly = false;
+      b.classList.remove('hint-filled');
+    });
+    updateJokerLabel();
+    setMsg('');
+    boxes[0].focus();
+  }
+
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/[^0-9]/g,'').slice(0,1);
+      if(box.value && i < boxes.length - 1) boxes[i+1].focus();
+    });
+    box.addEventListener('keydown', (e) => {
+      if(e.key === 'Backspace' && !box.value && i > 0) boxes[i-1].focus();
+      if(e.key === 'Enter') submitGuess();
+    });
+  });
+
+  submitBtn.addEventListener('click', submitGuess);
+  jokerBtn.addEventListener('click', useJoker);
+  newGameBtn.addEventListener('click', newGame);
+
+  newGame();
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
